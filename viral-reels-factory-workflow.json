@@ -1,0 +1,985 @@
+{
+  "name": "Viral Reels Factory",
+  "nodes": [
+    {
+      "parameters": {
+        "manualTrigger": true
+      },
+      "id": "manual-trigger",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "sheetName": "Past Objects",
+        "range": "A:B"
+      },
+      "id": "get-past-objects",
+      "name": "Get Past Objects",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [460, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-credentials",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "all",
+        "aggregateField": "objects"
+      },
+      "id": "aggregate",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "objectList",
+              "value": "={{ $json.objects }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-object-list",
+      "name": "Set Object List",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "chatModel": "={{ $('OpenAI Chat Model').item.json }}",
+        "memory": "={{ $('Memory').item.json }}",
+        "tools": "={{ $('Tool').item.json }}",
+        "outputParser": "={{ $('Output Parser').item.json }}",
+        "options": {}
+      },
+      "id": "idea-agent",
+      "name": "Idea Agent",
+      "type": "n8n-nodes-base.aiAgent",
+      "typeVersion": 1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "chatModel": "={{ $('OpenAI Chat Model').item.json }}",
+        "memory": "={{ $('Memory').item.json }}",
+        "tools": "={{ $('Tool').item.json }}",
+        "options": {}
+      },
+      "id": "prompt-agent",
+      "name": "Prompt Agent",
+      "type": "n8n-nodes-base.aiAgent",
+      "typeVersion": 1,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "authToken",
+              "value": "your-auth-token-here"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-auth",
+      "name": "SET",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 500]
+    },
+    {
+      "parameters": {
+        "operation": "sign",
+        "algorithm": "HS256",
+        "secret": "your-secret-key",
+        "payload": "={{ { exp: Math.floor(Date.now() / 1000) + 3600 } }}"
+      },
+      "id": "jwt",
+      "name": "JWT",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [460, 500]
+    },
+    {
+      "parameters": {
+        "url": "https://oauth2.googleapis.com/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/x-www-form-urlencoded"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "client_credentials"
+            },
+            {
+              "name": "client_id",
+              "value": "your-client-id"
+            },
+            {
+              "name": "client_secret",
+              "value": "your-client-secret"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-token",
+      "name": "GET TOKEN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 500]
+    },
+    {
+      "parameters": {
+        "url": "https://api.veo.google.com/v1/videos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $('GET TOKEN').item.json.access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $('Prompt Agent').item.json.prompt }}"
+            },
+            {
+              "name": "duration",
+              "value": "10"
+            },
+            {
+              "name": "aspect_ratio",
+              "value": "16:9"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "generate-video",
+      "name": "Generate Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 300]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "wait",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [1780, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.veo.google.com/v1/videos/{{ $('Generate Video').item.json.id }}/status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $('GET TOKEN').item.json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-status",
+      "name": "Fetch Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2000, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "status",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "output": {
+                "index": 0
+              }
+            }
+          ],
+          "fallbackOutput": 1
+        },
+        "options": {}
+      },
+      "id": "switch",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [2220, 300]
+    },
+    {
+      "parameters": {
+        "operation": "convert",
+        "inputFormat": "url",
+        "outputFormat": "mp4",
+        "inputUrl": "={{ $('Generate Video').item.json.video_url }}"
+      },
+      "id": "convert-to-file",
+      "name": "Convert to File",
+      "type": "n8n-nodes-base.fileConversion",
+      "typeVersion": 1,
+      "position": [1780, 500]
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucket": "viral-reels-bucket",
+        "fileName": "={{ 'video_' + Date.now() + '.mp4' }}",
+        "binaryData": true,
+        "binaryPropertyName": "data"
+      },
+      "id": "upload-to-gcs",
+      "name": "Upload to GCS (To be accessible via URL)",
+      "type": "n8n-nodes-base.googleCloudStorage",
+      "typeVersion": 1,
+      "position": [2000, 500],
+      "credentials": {
+        "googleCloudStorageOAuth2Api": {
+          "id": "gcs-credentials",
+          "name": "Google Cloud Storage OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.video-processing.com/convert",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "input_url",
+              "value": "={{ $('Upload to GCS').item.json.mediaLink }}"
+            },
+            {
+              "name": "aspect_ratio",
+              "value": "9:16"
+            },
+            {
+              "name": "output_format",
+              "value": "mp4"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "turn-video-to-9-16",
+      "name": "Turn video to 9:16",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2220, 500]
+    },
+    {
+      "parameters": {
+        "amount": 60,
+        "unit": "seconds"
+      },
+      "id": "rendering",
+      "name": "Rendering...",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [2440, 500]
+    },
+    {
+      "parameters": {
+        "url": "https://api.video-processing.com/status/{{ $('Turn video to 9:16').item.json.job_id }}",
+        "options": {}
+      },
+      "id": "done-check",
+      "name": "Done?!",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2660, 400]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "status",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "output": {
+                "index": 0
+              }
+            }
+          ],
+          "fallbackOutput": 1
+        },
+        "options": {}
+      },
+      "id": "done-switch",
+      "name": "Done?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [2880, 400]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "videoUrl",
+              "value": "={{ $('Done?!').item.json.output_url }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $('Idea Agent').item.json.title }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $('Idea Agent').item.json.description }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "configure-me",
+      "name": "Configure me",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [3100, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Done?!').item.json.output_url }}",
+        "options": {}
+      },
+      "id": "download-final-video",
+      "name": "Download final video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2440, 700]
+    },
+    {
+      "parameters": {
+        "url": "https://api.postiz.com/v1/media/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer your-postiz-api-key"
+            },
+            {
+              "name": "Content-Type",
+              "value": "multipart/form-data"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file",
+              "value": "={{ $('Download final video').item.json.data }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $('Configure me').item.json.title }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "upload-video-to-postiz",
+      "name": "Upload video to Postiz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2660, 700]
+    },
+    {
+      "parameters": {
+        "url": "https://api.postiz.com/v1/integrations",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer your-postiz-api-key"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-postiz-integrations",
+      "name": "Get Postiz integrations",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2880, 700]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "platform",
+                    "leftValue": "={{ $json.platform }}",
+                    "rightValue": "instagram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "output": {
+                "index": 0
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "platform",
+                    "leftValue": "={{ $json.platform }}",
+                    "rightValue": "tiktok",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "output": {
+                "index": 1
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "platform",
+                    "leftValue": "={{ $json.platform }}",
+                    "rightValue": "youtube",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "output": {
+                "index": 2
+              }
+            }
+          ],
+          "fallbackOutput": 0
+        },
+        "options": {}
+      },
+      "id": "switch1",
+      "name": "Switch1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [3100, 700]
+    },
+    {
+      "parameters": {
+        "url": "https://api.postiz.com/v1/posts/schedule",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer your-postiz-api-key"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "platform",
+              "value": "instagram"
+            },
+            {
+              "name": "media_id",
+              "value": "={{ $('Upload video to Postiz').item.json.media_id }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $('Configure me').item.json.description }}"
+            },
+            {
+              "name": "scheduled_time",
+              "value": "={{ new Date(Date.now() + 3600000).toISOString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "schedule-instagram",
+      "name": "Schedule Instagram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3320, 600]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4",
+        "options": {}
+      },
+      "id": "openai-chat-model",
+      "name": "OpenAI Chat Model",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [1120, 100],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "memoryType": "buffer",
+        "sessionId": "idea-session",
+        "options": {}
+      },
+      "id": "memory",
+      "name": "Memory",
+      "type": "n8n-nodes-base.aiMemory",
+      "typeVersion": 1,
+      "position": [1340, 100]
+    },
+    {
+      "parameters": {
+        "tool": "function",
+        "functionCode": "function generateIdea(objectList) {\n  // Generate unique CGI object ideas based on past objects\n  const ideas = [\n    'Crystalline glass sphere with rainbow reflections',\n    'Geometric prism with holographic surfaces',\n    'Floating diamond with particle effects',\n    'Liquid mercury sphere with metallic sheen',\n    'Fractal crystal with infinite detail'\n  ];\n  \n  // Filter out previously used objects\n  const filteredIdeas = ideas.filter(idea => \n    !objectList.some(obj => obj.toLowerCase().includes(idea.toLowerCase()))\n  );\n  \n  return filteredIdeas[Math.floor(Math.random() * filteredIdeas.length)];\n}"
+      },
+      "id": "tool",
+      "name": "Tool",
+      "type": "n8n-nodes-base.aiTool",
+      "typeVersion": 1,
+      "position": [1560, 100]
+    },
+    {
+      "parameters": {
+        "parser": "json",
+        "options": {}
+      },
+      "id": "output-parser",
+      "name": "Output Parser",
+      "type": "n8n-nodes-base.aiOutputParser",
+      "typeVersion": 1,
+      "position": [1780, 100]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Get Past Objects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Past Objects": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Set Object List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Object List": {
+      "main": [
+        [
+          {
+            "node": "Idea Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Idea Agent": {
+      "main": [
+        [
+          {
+            "node": "Prompt Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SET": {
+      "main": [
+        [
+          {
+            "node": "JWT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JWT": {
+      "main": [
+        [
+          {
+            "node": "GET TOKEN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET TOKEN": {
+      "main": [
+        [
+          {
+            "node": "Generate Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate Video",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Generate Video": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Fetch Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Status": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Done?!",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload to GCS (To be accessible via URL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to GCS (To be accessible via URL)": {
+      "main": [
+        [
+          {
+            "node": "Turn video to 9:16",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Turn video to 9:16": {
+      "main": [
+        [
+          {
+            "node": "Rendering...",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download final video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rendering...": {
+      "main": [
+        [
+          {
+            "node": "Done?!",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done?!": {
+      "main": [
+        [
+          {
+            "node": "Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done?": {
+      "main": [
+        [
+          {
+            "node": "Configure me",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Done?!",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download final video": {
+      "main": [
+        [
+          {
+            "node": "Upload video to Postiz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload video to Postiz": {
+      "main": [
+        [
+          {
+            "node": "Get Postiz integrations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Postiz integrations": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Schedule Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Schedule TikTok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Schedule YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "id": "viral-reels",
+      "name": "Viral Reels"
+    }
+  ],
+  "triggerCount": 1,
+  "updatedAt": "2024-01-01T00:00:00.000Z",
+  "versionId": "1"
+}

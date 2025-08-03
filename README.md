@@ -1,101 +1,190 @@
-## Riona-AI-Agent 🌸
+# 🚀 Viral Reels Factory
 
-Riona-AI-Agent is an AI-powered automation tool designed for **Instagram** to automate social media interactions such as posting, liking, and commenting. It leverages advanced AI models to generate engaging content, automate interactions, and manage Instagram accounts efficiently.
+A fully automated content factory built with n8n and powered by cutting-edge AI.
 
-Before using the automation features, you can personalize the agent by training with the following, including:
+🎬 This system generates, produces, and publishes viral reels automatically using GPT, Google Veo 3, and Postiz.
 
-- **YouTube Video URL** 🎥
-- **Audio File** 🎙️
-- **Portfolio or Website Link** 🌐
-- **File Formats Supported**: PDF, DOC, DOCX, TXT 📄
+It's designed to create CGI-style ASMR videos of glass-like objects that explode in views on TikTok, YouTube Shorts, and Instagram Reels.
 
-## Features
+## 🧠 What does it actually do?
 
-- **Instagram Automation**: Automatically log in, post photos, like posts, and leave thoughtful comments.
-- **AI-Powered Content Generation**: Use Google Generative AI to create engaging captions and comments.
-- **Proxy Support**: Use proxies to manage multiple accounts and avoid rate limits.
-- **Cookie Management**: Save and load cookies to maintain sessions across restarts.
+- ✅ Reads a list of previously used objects from Google Sheets
+- ✅ Uses GPT to generate new, unique and visually stunning objects
+- ✅ Creates optimized artistic prompts for Google Veo 3
+- ✅ Generates fully CGI videos in the cloud
+- ✅ Auto-converts them to vertical 9:16 format
+- ✅ Uploads to Google Cloud Storage
+- ✅ Schedules and publishes them across platforms using Postiz
 
-**Upcoming Features:**
+All of this happens inside a single n8n workflow, fully automated and built to scale — no manual work required.
 
-- **Twitter Automation**: (Coming soon) Automatically tweet, retweet, and like tweets.
-- **GitHub Automation**: (Coming soon) Automatically manage repositories, issues, and pull requests.
+## 💸 How does it make you money?
 
-## Installation
+- 🎯 These reels consistently get thousands or millions of views thanks to their visual appeal
+- 💰 Monetize with TikTok Creator Fund, YouTube Shorts bonus, or brand deals
+- 🔗 Add affiliate links, digital products or services to your bio
+- 🏢 Sell the system as a service or build your own automation agency
 
-1. **Clone the repository**:
+## 🎯 Key benefits:
 
-   ```sh
-   git clone https://github.com/david-patrick-chuks/Riona-AI-Agent.git
-   cd Riona-AI-Agent
-   ```
+- ✅ No filming or editing required
+- ✅ No need to show your face
+- ✅ No tech skills needed — it's plug & play
+- ✅ Set it up once — it runs on autopilot 24/7
 
-2. **Install dependencies**:
+## 🔓 Get your own viral content machine
 
-   ```sh
-   npm install
-   ```
+Start growing audiences, generating revenue, and building digital assets — with the potential to earn $10,000/month or more, completely automated.
 
-3. **Set up environment variables**:
-   Rename the [.env.example](http://_vscodecontentref_/1) file to [.env](http://_vscodecontentref_/1) in the root directory and add your Instagram credentials. Refer to the [.env.example](http://_vscodecontentref_/2) file for the required variables.
-   ```dotenv # Instagram credentials
-   IGusername=your_instagram_username
-   IGpassword=your_instagram_password 
-   
-   Xusername= #Twitter username
-   Xpassword= #Twitter password
+## 📁 Project Structure
 
-   MONGODB_URI= #MongoDB URI
-   ```
+```
+viral-reels-factory/
+├── viral-reels-factory-workflow.json    # Main n8n workflow
+├── SETUP_GUIDE.md                       # Comprehensive setup instructions
+├── sample_google_sheet.csv              # Sample data for Google Sheets
+├── environment_variables.env            # Environment variables template
+└── README.md                           # This file
+```
 
-## Usage
+## 🚀 Quick Start
 
-1. **Run the Instagram agent**:
-   ```sh
-   npm start
-   ```
+### 1. Prerequisites
+- n8n instance (self-hosted or cloud)
+- Google Cloud Platform account
+- OpenAI API key
+- Postiz account and API key
 
-**Upcoming Features:**
+### 2. Import the Workflow
+1. Open your n8n instance
+2. Go to Workflows → Import from File
+3. Upload `viral-reels-factory-workflow.json`
 
-- **Run the Twitter agent** (Coming soon):
+### 3. Configure Credentials
+Follow the detailed setup guide in `SETUP_GUIDE.md` to configure:
+- OpenAI API credentials
+- Google Cloud Platform credentials
+- Google Sheets credentials
+- Postiz API credentials
 
-  ```sh
-  npm run start:twitter
-  ```
+### 4. Set Up Data Sources
+- Import `sample_google_sheet.csv` into Google Sheets
+- Configure the sheet ID in your workflow
 
-- **Run the GitHub agent** (Coming soon):
-  ```sh
-  npm run start:github
-  ```
+### 5. Test and Deploy
+- Run a test execution
+- Monitor the results
+- Scale up gradually
 
-## Project Structure
+## 🛠️ Built with n8n
 
-- **src/client**: Contains the main logic for interacting with social media platforms like Instagram.
-- **src/config**: Configuration files, including the logger setup.
-- **src/utils**: Utility functions for handling errors, cookies, data saving, etc.
-- **src/Agent**: Contains the AI agent logic and training scripts.
-- **src/Agent/training**: Training scripts for the AI agent.
-- **src/schema**: Schema definitions for AI-generated content and database models.
-- **src/test**: Contains test data and scripts, such as example tweets.
+If you know what that means, you already see the power. If not — this is your chance to harness it.
 
-## Logging
+### Key Technologies
+- **n8n**: Workflow automation platform
+- **OpenAI GPT-4**: AI content generation
+- **Google Veo 3**: Video generation
+- **Google Cloud Storage**: File storage
+- **Postiz**: Social media scheduling
+- **Google Sheets**: Data management
 
-The project uses a custom logger to log information, warnings, and errors. Logs are saved in the [logs](http://_vscodecontentref_/3) directory.
+## 📊 Workflow Overview
 
-## Error Handling
+The workflow consists of four main phases:
 
-Process-level error handlers are set up to catch unhandled promise rejections, uncaught exceptions, and process warnings. Errors are logged using the custom logger.
+### Phase 1: Content Generation
+- Manual trigger initiates the process
+- Reads past object data from Google Sheets
+- AI agents generate unique ideas and prompts
 
-## Contributing
+### Phase 2: Video Generation
+- Authenticates with Google Cloud
+- Generates videos using Google Veo 3
+- Polls for completion status
 
-Contributions are welcome! Please fork the repository and submit a pull request with your changes.
+### Phase 3: Video Processing
+- Converts videos to proper format
+- Uploads to cloud storage
+- Converts to 9:16 aspect ratio
 
-## License
+### Phase 4: Publishing
+- Downloads processed videos
+- Uploads to Postiz
+- Schedules posts across platforms
 
-This project is licensed under the MIT License. See the LICENSE file for details.
+## 🔧 Configuration
 
-## Acknowledgements
+### Environment Variables
+Copy `environment_variables.env` to `.env` and configure:
+- API keys and credentials
+- Workflow parameters
+- Security settings
+- Monitoring options
 
-- [Google Generative AI](https://ai.google/tools/) for providing the AI models.
-- [Puppeteer](https://github.com/puppeteer/puppeteer) for browser automation.
-- [puppeteer-extra](https://github.com/berstend/puppeteer-extra) for additional plugins and enhancements.
+### Google Sheets Setup
+Use `sample_google_sheet.csv` as a template for your past objects database.
+
+## 📈 Performance & Scaling
+
+### Monitoring
+- Track video generation success rates
+- Monitor social media engagement
+- Analyze revenue performance
+- Optimize based on data
+
+### Scaling Strategies
+- Horizontal scaling with multiple n8n instances
+- Vertical scaling with increased resources
+- Content scaling with more platforms
+
+## 🔒 Security & Compliance
+
+- Secure API key management
+- GDPR compliance for data handling
+- Regular security audits
+- Backup and recovery procedures
+
+## 💰 Monetization
+
+### Direct Revenue Streams
+- TikTok Creator Fund
+- YouTube Shorts bonus program
+- Instagram Reels bonus
+
+### Indirect Revenue
+- Affiliate marketing
+- Digital product sales
+- Brand partnerships
+- Service offerings
+
+## 🆘 Support
+
+### Documentation
+- `SETUP_GUIDE.md`: Comprehensive setup instructions
+- n8n documentation: [docs.n8n.io](https://docs.n8n.io)
+- Community forums: [community.n8n.io](https://community.n8n.io)
+
+### Troubleshooting
+Common issues and solutions are covered in the setup guide.
+
+## 📄 License
+
+This project is provided as-is for educational and commercial use.
+
+## 🤝 Contributing
+
+Feel free to submit issues, feature requests, or pull requests to improve the system.
+
+---
+
+## 🎉 Ready to Start?
+
+1. **Import the workflow** using the provided JSON file
+2. **Follow the setup guide** to configure all credentials
+3. **Test the system** with a single execution
+4. **Scale up** gradually based on results
+5. **Monitor and optimize** for maximum performance
+
+This system is designed to be fully automated once configured. Monitor the first few executions closely, then let it run on autopilot for consistent viral content generation!
+
+**Start building your viral content empire today! 🚀**
