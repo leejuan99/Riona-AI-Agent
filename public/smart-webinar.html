@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🤖 Riona AI — Smart Webinar</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap');
+
+    :root {
+      --neon-purple: #bf5fff;
+      --neon-cyan:   #00f5ff;
+      --neon-pink:   #ff2d78;
+      --neon-green:  #39ff14;
+      --neon-orange: #ff6b35;
+      --dark-bg:     #020009;
+      --glass:       rgba(255,255,255,0.04);
+      --glass-border:rgba(255,255,255,0.10);
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box;}
+
+    body{
+      background:var(--dark-bg);
+      color:#fff;
+      font-family:'Inter',sans-serif;
+      overflow-x:hidden;
+      cursor:none;
+    }
+
+    /* ── CURSOR ── */
+    .cursor{
+      position:fixed;width:16px;height:16px;
+      border-radius:50%;pointer-events:none;z-index:9999;
+      background:var(--neon-cyan);
+      box-shadow:0 0 18px var(--neon-cyan),0 0 40px var(--neon-cyan);
+      transform:translate(-50%,-50%);
+      transition:transform .1s ease;
+    }
+    .cursor-trail{
+      position:fixed;width:40px;height:40px;
+      border-radius:50%;pointer-events:none;z-index:9998;
+      border:1.5px solid var(--neon-purple);
+      box-shadow:0 0 12px var(--neon-purple);
+      transform:translate(-50%,-50%);
+      transition:all .15s ease;
+    }
+
+    /* ── 3D CANVAS ── */
+    #canvas-bg{
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      z-index:0;pointer-events:none;
+    }
+
+    /* ── SCROLLABLE CONTENT ── */
+    .content{position:relative;z-index:1;}
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    .hero{
+      min-height:100vh;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;text-align:center;
+      padding:80px 20px 60px;position:relative;overflow:hidden;
+    }
+
+    .hero-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      background:rgba(191,95,255,.15);border:1px solid rgba(191,95,255,.4);
+      border-radius:999px;padding:8px 20px;font-size:.8rem;
+      letter-spacing:.12em;text-transform:uppercase;color:var(--neon-purple);
+      margin-bottom:32px;animation:pulse-badge 2.5s ease infinite;
+    }
+    @keyframes pulse-badge{
+      0%,100%{box-shadow:0 0 0 0 rgba(191,95,255,.4);}
+      50%{box-shadow:0 0 0 12px rgba(191,95,255,0);}
+    }
+
+    .hero-title{
+      font-family:'Orbitron',sans-serif;
+      font-size:clamp(2.4rem,7vw,6rem);
+      font-weight:900;line-height:1.05;
+      background:linear-gradient(135deg,var(--neon-cyan) 0%,var(--neon-purple) 50%,var(--neon-pink) 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      background-clip:text;
+      filter:drop-shadow(0 0 30px rgba(0,245,255,.35));
+      animation:title-glow 3s ease-in-out infinite alternate;
+    }
+    @keyframes title-glow{
+      from{filter:drop-shadow(0 0 20px rgba(0,245,255,.3));}
+      to{filter:drop-shadow(0 0 50px rgba(191,95,255,.6));}
+    }
+
+    .hero-subtitle{
+      margin-top:24px;font-size:clamp(1rem,2.5vw,1.4rem);
+      color:rgba(255,255,255,.65);font-weight:300;max-width:680px;
+    }
+
+    .hero-emojis{
+      display:flex;gap:16px;font-size:2.2rem;margin-top:28px;
+      animation:float-row 4s ease-in-out infinite;
+    }
+    .hero-emojis span{
+      display:inline-block;
+      animation:float-emoji 3s ease-in-out infinite;
+    }
+    .hero-emojis span:nth-child(2){animation-delay:.2s;}
+    .hero-emojis span:nth-child(3){animation-delay:.4s;}
+    .hero-emojis span:nth-child(4){animation-delay:.6s;}
+    .hero-emojis span:nth-child(5){animation-delay:.8s;}
+    .hero-emojis span:nth-child(6){animation-delay:1s;}
+    @keyframes float-emoji{
+      0%,100%{transform:translateY(0);}
+      50%{transform:translateY(-12px);}
+    }
+
+    .hero-cta{
+      display:flex;gap:16px;margin-top:44px;flex-wrap:wrap;justify-content:center;
+    }
+    .btn{
+      padding:14px 36px;border-radius:999px;font-size:1rem;font-weight:600;
+      cursor:pointer;border:none;text-decoration:none;display:inline-flex;
+      align-items:center;gap:8px;transition:all .3s ease;position:relative;
+      overflow:hidden;
+    }
+    .btn::before{
+      content:'';position:absolute;inset:0;opacity:0;
+      background:rgba(255,255,255,.15);transition:opacity .3s;
+    }
+    .btn:hover::before{opacity:1;}
+    .btn-primary{
+      background:linear-gradient(135deg,var(--neon-purple),var(--neon-cyan));
+      color:#000;box-shadow:0 0 30px rgba(191,95,255,.5),0 0 60px rgba(0,245,255,.2);
+    }
+    .btn-primary:hover{
+      transform:translateY(-3px) scale(1.04);
+      box-shadow:0 0 50px rgba(191,95,255,.7),0 0 80px rgba(0,245,255,.4);
+    }
+    .btn-outline{
+      background:transparent;
+      border:1.5px solid rgba(0,245,255,.5);
+      color:var(--neon-cyan);
+      box-shadow:0 0 20px rgba(0,245,255,.2);
+    }
+    .btn-outline:hover{
+      transform:translateY(-3px);
+      border-color:var(--neon-cyan);
+      box-shadow:0 0 40px rgba(0,245,255,.5);
+    }
+
+    /* floating orbs behind hero */
+    .orb{
+      position:absolute;border-radius:50%;filter:blur(80px);
+      pointer-events:none;animation:orb-float 8s ease-in-out infinite;
+    }
+    .orb-1{width:500px;height:500px;background:rgba(191,95,255,.18);top:-120px;left:-80px;}
+    .orb-2{width:380px;height:380px;background:rgba(0,245,255,.12);top:20%;right:-60px;animation-delay:2s;}
+    .orb-3{width:300px;height:300px;background:rgba(255,45,120,.1);bottom:10%;left:30%;animation-delay:4s;}
+    @keyframes orb-float{
+      0%,100%{transform:translate(0,0);}
+      33%{transform:translate(30px,-20px);}
+      66%{transform:translate(-20px,30px);}
+    }
+
+    /* ══════════════════════════════
+       SECTION TITLES
+    ══════════════════════════════ */
+    .section{padding:80px 20px;}
+    .section-title{
+      font-family:'Orbitron',sans-serif;
+      font-size:clamp(1.6rem,4vw,2.8rem);
+      text-align:center;margin-bottom:16px;
+      background:linear-gradient(135deg,#fff 30%,var(--neon-cyan));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .section-sub{
+      text-align:center;color:rgba(255,255,255,.5);
+      font-size:1rem;margin-bottom:56px;max-width:600px;margin-inline:auto;
+    }
+
+    /* ══════════════════════════════
+       STATS BAR
+    ══════════════════════════════ */
+    .stats-bar{
+      display:flex;flex-wrap:wrap;justify-content:center;gap:24px;
+      padding:32px 20px;
+      background:linear-gradient(90deg,rgba(191,95,255,.08),rgba(0,245,255,.08));
+      border-top:1px solid var(--glass-border);
+      border-bottom:1px solid var(--glass-border);
+    }
+    .stat{text-align:center;padding:12px 32px;}
+    .stat-num{
+      font-family:'Orbitron',sans-serif;
+      font-size:2.4rem;font-weight:900;
+      background:linear-gradient(135deg,var(--neon-cyan),var(--neon-purple));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .stat-label{font-size:.8rem;color:rgba(255,255,255,.5);margin-top:4px;letter-spacing:.08em;}
+
+    /* ══════════════════════════════
+       FEATURE CARDS  (3‑D floating)
+    ══════════════════════════════ */
+    .cards-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+      gap:28px;max-width:1200px;margin-inline:auto;
+    }
+
+    .card{
+      position:relative;padding:36px 28px;
+      background:var(--glass);
+      border:1px solid var(--glass-border);
+      border-radius:24px;
+      backdrop-filter:blur(24px);
+      transition:transform .4s cubic-bezier(.23,1,.32,1),box-shadow .4s ease;
+      transform-style:preserve-3d;
+      overflow:hidden;
+    }
+    .card::before{/* shine sweep */
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,.08) 0%,transparent 60%);
+      pointer-events:none;
+    }
+    .card::after{/* glow bottom edge */
+      content:'';position:absolute;
+      bottom:0;left:20%;right:20%;height:1px;
+      background:var(--card-accent,var(--neon-cyan));
+      box-shadow:0 0 20px var(--card-accent,var(--neon-cyan));
+      transition:opacity .3s;
+    }
+    .card:hover{
+      transform:translateY(-12px) rotateX(4deg) rotateY(-2deg);
+      box-shadow:0 30px 80px rgba(0,0,0,.5),
+                 0 0 40px var(--card-accent,var(--neon-cyan));
+    }
+
+    /* per-card accent colours */
+    .card-ig {--card-accent:var(--neon-pink);}
+    .card-tw {--card-accent:var(--neon-cyan);}
+    .card-gh {--card-accent:var(--neon-purple);}
+    .card-ai {--card-accent:var(--neon-green);}
+    .card-train{--card-accent:var(--neon-orange);}
+    .card-stealth{--card-accent:#ffe066;}
+
+    .card-icon{font-size:3rem;margin-bottom:20px;display:block;filter:drop-shadow(0 0 12px currentColor);}
+    .card-title{
+      font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;
+      margin-bottom:12px;color:var(--card-accent,var(--neon-cyan));
+    }
+    .card-desc{font-size:.9rem;color:rgba(255,255,255,.6);line-height:1.7;}
+    .card-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+    .tag{
+      padding:4px 12px;border-radius:999px;font-size:.73rem;font-weight:600;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.1);
+      color:rgba(255,255,255,.7);letter-spacing:.04em;
+    }
+
+    /* floating particles inside cards */
+    .card-particle{
+      position:absolute;border-radius:50%;
+      background:var(--card-accent,var(--neon-cyan));
+      opacity:.15;pointer-events:none;
+      animation:card-particle-float 6s ease-in-out infinite;
+    }
+    @keyframes card-particle-float{
+      0%,100%{transform:translateY(0) scale(1);}
+      50%{transform:translateY(-20px) scale(1.2);}
+    }
+
+    /* ══════════════════════════════
+       HOW IT WORKS — TIMELINE
+    ══════════════════════════════ */
+    .timeline{
+      max-width:800px;margin-inline:auto;
+      position:relative;
+    }
+    .timeline::before{
+      content:'';position:absolute;left:40px;top:0;bottom:0;width:2px;
+      background:linear-gradient(to bottom,var(--neon-purple),var(--neon-cyan),var(--neon-pink));
+    }
+    .timeline-item{
+      display:flex;gap:28px;margin-bottom:48px;
+      opacity:0;transform:translateX(-40px);
+      transition:opacity .6s ease,transform .6s ease;
+    }
+    .timeline-item.visible{opacity:1;transform:translateX(0);}
+    .timeline-dot{
+      min-width:80px;display:flex;flex-direction:column;align-items:center;
+    }
+    .dot{
+      width:40px;height:40px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.3rem;
+      background:var(--dark-bg);
+      border:2px solid var(--neon-cyan);
+      box-shadow:0 0 20px var(--neon-cyan);
+      position:relative;z-index:1;
+    }
+    .timeline-body{
+      flex:1;padding:28px;
+      background:var(--glass);
+      border:1px solid var(--glass-border);
+      border-radius:20px;
+      backdrop-filter:blur(16px);
+    }
+    .timeline-body h3{
+      font-family:'Orbitron',sans-serif;font-size:1rem;
+      color:var(--neon-cyan);margin-bottom:8px;
+    }
+    .timeline-body p{font-size:.9rem;color:rgba(255,255,255,.55);line-height:1.7;}
+
+    /* ══════════════════════════════
+       WEBINAR COUNTDOWN
+    ══════════════════════════════ */
+    .countdown-section{
+      padding:80px 20px;text-align:center;position:relative;overflow:hidden;
+    }
+    .countdown-section::before{
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse at center,rgba(191,95,255,.15) 0%,transparent 70%);
+    }
+    .countdown-boxes{
+      display:flex;gap:20px;justify-content:center;flex-wrap:wrap;
+      margin-top:40px;position:relative;z-index:1;
+    }
+    .cbox{
+      display:flex;flex-direction:column;align-items:center;
+      background:var(--glass);
+      border:1px solid var(--glass-border);
+      border-radius:20px;padding:28px 36px;
+      backdrop-filter:blur(20px);
+      position:relative;overflow:hidden;
+      animation:cbox-pulse 3s ease-in-out infinite;
+    }
+    .cbox::after{
+      content:'';position:absolute;
+      top:-50%;left:-50%;width:200%;height:200%;
+      background:conic-gradient(transparent 0deg,rgba(191,95,255,.1) 60deg,transparent 120deg);
+      animation:spin 6s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg);}}
+    @keyframes cbox-pulse{
+      0%,100%{box-shadow:0 0 20px rgba(191,95,255,.2);}
+      50%{box-shadow:0 0 50px rgba(191,95,255,.5);}
+    }
+    .cbox-num{
+      font-family:'Orbitron',sans-serif;font-size:3.5rem;font-weight:900;
+      color:var(--neon-purple);position:relative;z-index:1;
+    }
+    .cbox-label{font-size:.75rem;color:rgba(255,255,255,.4);letter-spacing:.1em;position:relative;z-index:1;}
+
+    /* ══════════════════════════════
+       LIVE FEED DEMO
+    ══════════════════════════════ */
+    .live-feed{
+      max-width:800px;margin-inline:auto;
+      display:flex;flex-direction:column;gap:16px;
+    }
+    .feed-item{
+      display:flex;align-items:flex-start;gap:16px;
+      background:var(--glass);
+      border:1px solid var(--glass-border);
+      border-radius:16px;padding:20px;
+      animation:slide-in .5s ease forwards;
+      opacity:0;
+    }
+    @keyframes slide-in{to{opacity:1;}}
+    .feed-avatar{
+      min-width:44px;height:44px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.4rem;background:rgba(255,255,255,.05);
+      border:1.5px solid rgba(255,255,255,.1);
+    }
+    .feed-content .feed-platform{
+      font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;
+      margin-bottom:4px;color:var(--neon-cyan);
+    }
+    .feed-content .feed-text{font-size:.88rem;color:rgba(255,255,255,.7);}
+    .feed-content .feed-time{font-size:.72rem;color:rgba(255,255,255,.3);margin-top:4px;}
+    .feed-dot{
+      min-width:8px;height:8px;border-radius:50%;
+      background:var(--neon-green);
+      box-shadow:0 0 8px var(--neon-green);
+      margin-top:6px;
+      animation:blink 1.5s ease infinite;
+    }
+    @keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+    /* ══════════════════════════════
+       PRICING
+    ══════════════════════════════ */
+    .pricing-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:24px;max-width:960px;margin-inline:auto;
+    }
+    .price-card{
+      padding:40px 32px;border-radius:24px;text-align:center;
+      background:var(--glass);border:1px solid var(--glass-border);
+      backdrop-filter:blur(20px);
+      position:relative;overflow:hidden;
+      transition:transform .3s ease,box-shadow .3s ease;
+    }
+    .price-card:hover{transform:translateY(-10px);}
+    .price-card.featured{
+      border-color:rgba(191,95,255,.5);
+      box-shadow:0 0 60px rgba(191,95,255,.25);
+    }
+    .price-card.featured::before{
+      content:'⭐ Most Popular';
+      position:absolute;top:16px;right:16px;
+      background:var(--neon-purple);color:#fff;
+      padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:700;
+    }
+    .price-emoji{font-size:2.8rem;margin-bottom:12px;display:block;}
+    .price-plan{font-family:'Orbitron',sans-serif;font-size:.9rem;color:rgba(255,255,255,.5);letter-spacing:.12em;}
+    .price-amount{
+      font-family:'Orbitron',sans-serif;font-size:3.2rem;font-weight:900;
+      margin:12px 0 4px;
+      background:linear-gradient(135deg,var(--neon-cyan),var(--neon-purple));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .price-period{font-size:.8rem;color:rgba(255,255,255,.35);}
+    .price-features{list-style:none;margin:28px 0;display:flex;flex-direction:column;gap:10px;text-align:left;}
+    .price-features li{font-size:.88rem;color:rgba(255,255,255,.65);display:flex;align-items:center;gap:8px;}
+    .price-features li::before{content:'✅';font-size:.8rem;}
+
+    /* ══════════════════════════════
+       REGISTER FORM
+    ══════════════════════════════ */
+    .register-section{
+      max-width:640px;margin-inline:auto;padding:80px 20px;text-align:center;
+    }
+    .form-card{
+      background:var(--glass);
+      border:1px solid var(--glass-border);
+      border-radius:28px;padding:48px 40px;
+      backdrop-filter:blur(24px);
+      box-shadow:0 0 80px rgba(191,95,255,.15);
+    }
+    .form-group{margin-bottom:20px;text-align:left;}
+    .form-group label{display:block;font-size:.82rem;color:rgba(255,255,255,.5);margin-bottom:8px;letter-spacing:.06em;}
+    .form-group input,.form-group select{
+      width:100%;padding:14px 18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:12px;color:#fff;font-size:.95rem;
+      outline:none;transition:border-color .3s,box-shadow .3s;
+      font-family:'Inter',sans-serif;
+    }
+    .form-group input:focus,.form-group select:focus{
+      border-color:var(--neon-purple);
+      box-shadow:0 0 20px rgba(191,95,255,.2);
+    }
+    .form-group select option{background:#0d0d1a;color:#fff;}
+
+    /* ══════════════════════════════
+       FLOATING EMOJIS (background)
+    ══════════════════════════════ */
+    .bg-emoji{
+      position:fixed;font-size:2rem;pointer-events:none;
+      animation:bg-float var(--dur,8s) ease-in-out infinite;
+      opacity:.07;user-select:none;z-index:0;
+    }
+    @keyframes bg-float{
+      0%,100%{transform:translateY(0) rotate(0deg);}
+      50%{transform:translateY(-40px) rotate(20deg);}
+    }
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    .footer{
+      padding:40px 20px;text-align:center;
+      border-top:1px solid var(--glass-border);
+      color:rgba(255,255,255,.3);font-size:.82rem;
+    }
+    .footer a{color:var(--neon-cyan);text-decoration:none;}
+    .footer-emojis{font-size:1.4rem;margin-bottom:12px;}
+
+    /* ══════════════════════════════
+       SCROLLBAR
+    ══════════════════════════════ */
+    ::-webkit-scrollbar{width:6px;}
+    ::-webkit-scrollbar-track{background:var(--dark-bg);}
+    ::-webkit-scrollbar-thumb{background:var(--neon-purple);border-radius:3px;}
+
+    /* ══════════════════════════════
+       ANIMATED GRADIENT LINE
+    ══════════════════════════════ */
+    .gradient-line{
+      height:2px;
+      background:linear-gradient(90deg,var(--neon-purple),var(--neon-cyan),var(--neon-pink),var(--neon-purple));
+      background-size:300%;
+      animation:gradient-slide 3s linear infinite;
+      margin:0;
+    }
+    @keyframes gradient-slide{to{background-position:300% center;}}
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+    @media(max-width:600px){
+      .timeline::before{left:20px;}
+      .timeline-dot{min-width:52px;}
+      .form-card{padding:32px 20px;}
+      .cbox{padding:20px 24px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursor-trail"></div>
+
+<!-- 3D WebGL background -->
+<canvas id="canvas-bg"></canvas>
+
+<!-- Floating background emojis -->
+<div class="bg-emoji" style="top:10%;left:5%;--dur:7s">🤖</div>
+<div class="bg-emoji" style="top:25%;right:8%;--dur:9s;animation-delay:1s">⚡</div>
+<div class="bg-emoji" style="top:55%;left:12%;--dur:6s;animation-delay:2s">🚀</div>
+<div class="bg-emoji" style="top:70%;right:15%;--dur:11s;animation-delay:.5s">🧠</div>
+<div class="bg-emoji" style="top:80%;left:40%;--dur:8s;animation-delay:3s">💎</div>
+<div class="bg-emoji" style="top:40%;left:80%;--dur:10s;animation-delay:1.5s">🌐</div>
+<div class="bg-emoji" style="top:15%;left:55%;--dur:13s;animation-delay:4s">✨</div>
+<div class="bg-emoji" style="top:90%;left:70%;--dur:8.5s;animation-delay:2.5s">🔥</div>
+
+<div class="content">
+
+  <!-- ════════════════════════════════
+       HERO
+  ════════════════════════════════ -->
+  <section class="hero">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="hero-badge">
+      <span>🎙️</span> LIVE WEBINAR — TERBATAS 100 SEAT
+    </div>
+
+    <h1 class="hero-title">RIONA AI AGENT<br/>SMART WEBINAR</h1>
+    <p class="hero-subtitle">
+      Kuasai automasi media sosial dengan AI — Instagram, X (Twitter), GitHub —
+      semuanya jalan otomatis, 24/7, tanpa keringat. 🔥
+    </p>
+
+    <div class="hero-emojis">
+      <span>🤖</span><span>📸</span><span>🐦</span><span>🐙</span><span>🧠</span><span>⚡</span>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#register">🚀 Daftar Sekarang — GRATIS</a>
+      <a class="btn btn-outline" href="#features">✨ Lihat Fitur</a>
+    </div>
+  </section>
+
+  <div class="gradient-line"></div>
+
+  <!-- ════════════════════════════════
+       STATS BAR
+  ════════════════════════════════ -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" data-count="10000">0</div>
+      <div class="stat-label">🤝 Interaksi / Hari</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-count="17">0</div>
+      <div class="stat-label">🐦 Tweet / 24 Jam</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-count="3">0</div>
+      <div class="stat-label">🌐 Platform Aktif</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-count="99">0</div>
+      <div class="stat-label">🛡️ Stealth Mode %</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-count="24">0</div>
+      <div class="stat-label">⏰ Jam Aktif</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       FEATURES
+  ════════════════════════════════ -->
+  <section class="section" id="features">
+    <h2 class="section-title">🛠️ Fitur Unggulan</h2>
+    <p class="section-sub">Semua yang kamu butuhkan untuk dominasi media sosial dengan AI</p>
+
+    <div class="cards-grid">
+
+      <!-- Instagram -->
+      <div class="card card-ig" id="card1">
+        <div class="card-particle" style="width:80px;height:80px;top:-20px;right:-20px;animation-delay:0s;"></div>
+        <div class="card-particle" style="width:40px;height:40px;bottom:20px;left:30px;animation-delay:1s;"></div>
+        <span class="card-icon">📸</span>
+        <div class="card-title">Instagram Automation</div>
+        <div class="card-desc">
+          Auto-login dengan cookie management, stealth mode untuk bypass deteksi,
+          auto-comment cerdas dengan Gemini AI, dan screenshot otomatis untuk monitoring.
+          Semua berjalan headless tanpa kamu sentuh! 🔥
+        </div>
+        <div class="card-tags">
+          <span class="tag">Puppeteer Stealth</span>
+          <span class="tag">Cookie Session</span>
+          <span class="tag">Proxy Chain</span>
+          <span class="tag">AI Comment</span>
+          <span class="tag">Auto-Login</span>
+        </div>
+      </div>
+
+      <!-- Twitter/X -->
+      <div class="card card-tw" id="card2">
+        <div class="card-particle" style="width:60px;height:60px;top:10px;right:10px;animation-delay:.5s;"></div>
+        <span class="card-icon">🐦</span>
+        <div class="card-title">X (Twitter) Bot</div>
+        <div class="card-desc">
+          Tweet otomatis dengan rate-limit cerdas — max 17 tweet/24 jam mengikuti
+          aturan API Twitter. Tracking histori tweet via MongoDB, monitoring waktu
+          kirim, dan agenda posting terjadwal. 📅
+        </div>
+        <div class="card-tags">
+          <span class="tag">Twitter API v2</span>
+          <span class="tag">Rate Limiting</span>
+          <span class="tag">MongoDB</span>
+          <span class="tag">Moment.js</span>
+          <span class="tag">Cron Schedule</span>
+        </div>
+      </div>
+
+      <!-- GitHub -->
+      <div class="card card-gh" id="card3">
+        <div class="card-particle" style="width:70px;height:70px;bottom:-10px;right:-10px;animation-delay:1.5s;"></div>
+        <span class="card-icon">🐙</span>
+        <div class="card-title">GitHub Automation</div>
+        <div class="card-desc">
+          Otomatisasi interaksi GitHub — star repo, follow users, comment on issues —
+          semua dikendalikan AI. Bangun presence di komunitas open source
+          secara autopilot. 🌐
+        </div>
+        <div class="card-tags">
+          <span class="tag">GitHub API</span>
+          <span class="tag">AI-Powered</span>
+          <span class="tag">Auto-Star</span>
+          <span class="tag">Community</span>
+        </div>
+      </div>
+
+      <!-- Gemini AI -->
+      <div class="card card-ai" id="card4">
+        <div class="card-particle" style="width:100px;height:100px;top:-30px;left:-30px;animation-delay:.8s;"></div>
+        <span class="card-icon">🧠</span>
+        <div class="card-title">Gemini AI Engine</div>
+        <div class="card-desc">
+          Core AI menggunakan Google Gemini 1.5 Flash dengan schema-based response,
+          multi-key rotation untuk high availability, dan retry mechanism otomatis.
+          Response dijamin JSON terstruktur. ✨
+        </div>
+        <div class="card-tags">
+          <span class="tag">Gemini 1.5 Flash</span>
+          <span class="tag">Multi-Key</span>
+          <span class="tag">JSON Schema</span>
+          <span class="tag">Auto Retry</span>
+        </div>
+      </div>
+
+      <!-- Training System -->
+      <div class="card card-train" id="card5">
+        <div class="card-particle" style="width:50px;height:50px;top:30px;right:30px;animation-delay:2s;"></div>
+        <span class="card-icon">🎓</span>
+        <div class="card-title">Training System</div>
+        <div class="card-desc">
+          Train AI dengan sumber data apapun — PDF, dokumen Word, audio MP3,
+          YouTube transcript, dan website scraping. Custom karakter agent dengan
+          personality unik (Elon Musk mode? Bisa! 😂)
+        </div>
+        <div class="card-tags">
+          <span class="tag">PDF Parser</span>
+          <span class="tag">YouTube Transcript</span>
+          <span class="tag">Web Scraping</span>
+          <span class="tag">Audio Training</span>
+          <span class="tag">Custom Character</span>
+        </div>
+      </div>
+
+      <!-- Stealth & Security -->
+      <div class="card card-stealth" id="card6">
+        <div class="card-particle" style="width:90px;height:90px;bottom:-20px;left:-20px;animation-delay:.3s;"></div>
+        <span class="card-icon">🕵️</span>
+        <div class="card-title">Stealth & Security</div>
+        <div class="card-desc">
+          Proxy chain built-in, user-agent spoofing, adblocker bypass,
+          anti-fingerprint dengan puppeteer-extra-stealth. Bot kamu invisible
+          dari sistem deteksi platform! 🛡️
+        </div>
+        <div class="card-tags">
+          <span class="tag">Proxy Chain</span>
+          <span class="tag">Stealth Plugin</span>
+          <span class="tag">User Agent Spoof</span>
+          <span class="tag">Adblocker Bypass</span>
+          <span class="tag">Helmet.js</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="gradient-line"></div>
+
+  <!-- ════════════════════════════════
+       HOW IT WORKS
+  ════════════════════════════════ -->
+  <section class="section" id="how-it-works">
+    <h2 class="section-title">⚙️ Cara Kerja</h2>
+    <p class="section-sub">Dari setup sampai jalan otomatis dalam hitungan menit</p>
+
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-dot"><div class="dot">🔧</div></div>
+        <div class="timeline-body">
+          <h3>Step 1 — Setup & Konfigurasi</h3>
+          <p>Clone repo, isi secret credentials (IG username/password, Gemini API key, Twitter token),
+             dan setup MongoDB. Cukup 5 menit! ⏱️</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"><div class="dot">🎓</div></div>
+        <div class="timeline-body">
+          <h3>Step 2 — Train AI Character</h3>
+          <p>Upload dokumen, PDF, audio, atau URL YouTube untuk melatih AI dengan gaya bicara yang kamu mau.
+             Bisa pakai template character yang tersedia! 🧠</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"><div class="dot">🚀</div></div>
+        <div class="timeline-body">
+          <h3>Step 3 — Launch Agent</h3>
+          <p>Jalankan <code style="color:var(--neon-cyan);background:rgba(0,245,255,.1);padding:2px 6px;border-radius:4px;">npm start</code>
+             dan Riona mulai bekerja! Login Instagram otomatis, bypass deteksi,
+             dan mulai interaksi cerdas. 🤖</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"><div class="dot">📊</div></div>
+        <div class="timeline-body">
+          <h3>Step 4 — Monitor & Scale</h3>
+          <p>Winston logger mencatat semua aktivitas dengan level detail, daily rotate file,
+             dan MongoDB menyimpan histori. Lihat pertumbuhan engagement kamu meledak! 📈</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"><div class="dot">💰</div></div>
+        <div class="timeline-body">
+          <h3>Step 5 — Profit! 🎉</h3>
+          <p>Akun tumbuh organik 24/7 tanpa kamu perlu online. Followers naik,
+             engagement meningkat, dan brand authority kamu terbentuk otomatis! 🔥</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════
+       COUNTDOWN
+  ════════════════════════════════ -->
+  <section class="countdown-section">
+    <h2 class="section-title">⏰ Webinar Dimulai Dalam</h2>
+    <p class="section-sub">Jangan sampai ketinggalan — seat terbatas!</p>
+    <div class="countdown-boxes">
+      <div class="cbox"><div class="cbox-num" id="cd-days">00</div><div class="cbox-label">HARI</div></div>
+      <div class="cbox"><div class="cbox-num" id="cd-hours">00</div><div class="cbox-label">JAM</div></div>
+      <div class="cbox"><div class="cbox-num" id="cd-mins">00</div><div class="cbox-label">MENIT</div></div>
+      <div class="cbox"><div class="cbox-num" id="cd-secs">00</div><div class="cbox-label">DETIK</div></div>
+    </div>
+  </section>
+
+  <div class="gradient-line"></div>
+
+  <!-- ════════════════════════════════
+       LIVE ACTIVITY FEED
+  ════════════════════════════════ -->
+  <section class="section">
+    <h2 class="section-title">🔴 Live Agent Activity</h2>
+    <p class="section-sub">Lihat Riona AI bekerja secara real-time</p>
+    <div class="live-feed" id="live-feed">
+      <!-- populated by JS -->
+    </div>
+  </section>
+
+  <div class="gradient-line"></div>
+
+  <!-- ════════════════════════════════
+       PRICING
+  ════════════════════════════════ -->
+  <section class="section" id="pricing">
+    <h2 class="section-title">💎 Pilih Paketmu</h2>
+    <p class="section-sub">Mulai gratis, scale sesuai kebutuhan</p>
+
+    <div class="pricing-grid">
+
+      <div class="price-card">
+        <span class="price-emoji">🌱</span>
+        <div class="price-plan">STARTER</div>
+        <div class="price-amount">FREE</div>
+        <div class="price-period">Selamanya gratis</div>
+        <ul class="price-features">
+          <li>Instagram Bot (1 akun)</li>
+          <li>Gemini AI comments</li>
+          <li>Basic logging</li>
+          <li>Open source</li>
+        </ul>
+        <a class="btn btn-outline" href="#register">Mulai Gratis 🚀</a>
+      </div>
+
+      <div class="price-card featured">
+        <span class="price-emoji">🔥</span>
+        <div class="price-plan">PRO</div>
+        <div class="price-amount">Rp 299K</div>
+        <div class="price-period">/ bulan</div>
+        <ul class="price-features">
+          <li>3 Platform (IG + X + GitHub)</li>
+          <li>AI Character Training</li>
+          <li>Proxy rotation</li>
+          <li>Priority support</li>
+          <li>MongoDB dashboard</li>
+          <li>Webinar akses seumur hidup</li>
+        </ul>
+        <a class="btn btn-primary" href="#register">Upgrade ke PRO ⚡</a>
+      </div>
+
+      <div class="price-card">
+        <span class="price-emoji">🏆</span>
+        <div class="price-plan">ENTERPRISE</div>
+        <div class="price-amount">Custom</div>
+        <div class="price-period">Hubungi kami</div>
+        <ul class="price-features">
+          <li>Unlimited akun</li>
+          <li>Custom AI character</li>
+          <li>Dedicated server</li>
+          <li>SLA 99.9% uptime</li>
+          <li>White-label solution</li>
+          <li>1-on-1 onboarding</li>
+        </ul>
+        <a class="btn btn-outline" href="#register">Konsultasi Gratis 💬</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════
+       REGISTER FORM
+  ════════════════════════════════ -->
+  <section class="register-section" id="register">
+    <h2 class="section-title">🎟️ Daftar Webinar</h2>
+    <p class="section-sub">Gratis! Isi form di bawah dan dapatkan link zoom sebelum event</p>
+
+    <div class="form-card">
+      <form id="register-form">
+        <div class="form-group">
+          <label>👤 Nama Lengkap</label>
+          <input type="text" placeholder="Nama kamu..." required />
+        </div>
+        <div class="form-group">
+          <label>📧 Email</label>
+          <input type="email" placeholder="email@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>📱 Platform yang Mau Di-automate</label>
+          <select>
+            <option value="">Pilih platform...</option>
+            <option value="instagram">📸 Instagram</option>
+            <option value="twitter">🐦 X (Twitter)</option>
+            <option value="github">🐙 GitHub</option>
+            <option value="semua">🌐 Semua Platform</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>🎯 Tujuan Utama</label>
+          <select>
+            <option value="">Tujuan kamu...</option>
+            <option>🚀 Grow followers cepat</option>
+            <option>💰 Monetize social media</option>
+            <option>🏢 Branding bisnis</option>
+            <option>🧑‍💻 Personal project</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1.05rem;padding:16px;">
+          🎉 Daftar Sekarang — 100% Gratis
+        </button>
+      </form>
+      <p style="margin-top:20px;font-size:.8rem;color:rgba(255,255,255,.3);">
+        🔒 Data kamu aman. Tidak akan di-spam. Unsubscribe kapan saja.
+      </p>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════
+       FOOTER
+  ════════════════════════════════ -->
+  <div class="gradient-line"></div>
+  <footer class="footer">
+    <div class="footer-emojis">🤖 ✨ 🚀 💎 🔥</div>
+    <p>
+      <strong style="color:rgba(255,255,255,.7);">Riona AI Agent</strong> — Social Media Automation Platform<br/>
+      Made with ❤️ &amp; 🧠 Gemini AI • Puppeteer • TypeScript • Express
+    </p>
+    <p style="margin-top:12px;">
+      <a href="https://github.com/leejuan99/riona-ai-agent">🐙 GitHub Repo</a>
+      &nbsp;•&nbsp;
+      <a href="#register">📧 Contact</a>
+    </p>
+    <p style="margin-top:16px;font-size:.72rem;opacity:.5;">© 2026 Riona AI Agent • All rights reserved</p>
+  </footer>
+
+</div><!-- /content -->
+
+<!-- ════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════ -->
+<script>
+/* ── CURSOR ── */
+const cursor = document.getElementById('cursor');
+const trail  = document.getElementById('cursor-trail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+(function animTrail(){
+  tx+=(mx-tx)*.12;ty+=(my-ty)*.12;
+  trail.style.left=tx+'px';trail.style.top=ty+'px';
+  requestAnimationFrame(animTrail);
+})();
+
+/* ── THREE.JS 3D PARTICLE BACKGROUND ── */
+(function init3D(){
+  const canvas = document.getElementById('canvas-bg');
+  const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth,window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,.1,1000);
+  camera.position.z = 5;
+
+  /* particles */
+  const count  = 2000;
+  const geo    = new THREE.BufferGeometry();
+  const pos    = new Float32Array(count*3);
+  const colors = new Float32Array(count*3);
+  const palette=[
+    [0.75,0.37,1],   // purple
+    [0,0.96,1],      // cyan
+    [1,0.18,0.47],   // pink
+    [0.22,1,0.08],   // green
+  ];
+  for(let i=0;i<count;i++){
+    pos[i*3]  =(Math.random()-0.5)*20;
+    pos[i*3+1]=(Math.random()-0.5)*20;
+    pos[i*3+2]=(Math.random()-0.5)*20;
+    const c = palette[Math.floor(Math.random()*palette.length)];
+    colors[i*3]=c[0];colors[i*3+1]=c[1];colors[i*3+2]=c[2];
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',   new THREE.BufferAttribute(colors,3));
+  const mat = new THREE.PointsMaterial({size:.05,vertexColors:true,transparent:true,opacity:.8});
+  const points = new THREE.Points(geo,mat);
+  scene.add(points);
+
+  /* wireframe icosahedron */
+  const icoGeo = new THREE.IcosahedronGeometry(1.8,1);
+  const icoMat = new THREE.MeshBasicMaterial({
+    color:0x7700ff,wireframe:true,transparent:true,opacity:.12});
+  const ico = new THREE.Mesh(icoGeo,icoMat);
+  scene.add(ico);
+
+  /* torus ring */
+  const torGeo = new THREE.TorusGeometry(2.8,.015,8,120);
+  const torMat = new THREE.MeshBasicMaterial({color:0x00f5ff,transparent:true,opacity:.2});
+  const torus = new THREE.Mesh(torGeo,torMat);
+  torus.rotation.x = Math.PI/4;
+  scene.add(torus);
+
+  let mouseX=0,mouseY=0;
+  document.addEventListener('mousemove',e=>{
+    mouseX=(e.clientX/window.innerWidth-.5)*2;
+    mouseY=-(e.clientY/window.innerHeight-.5)*2;
+  });
+
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+
+  (function animate(t=0){
+    requestAnimationFrame(animate);
+    points.rotation.y = t*.0002;
+    points.rotation.x = t*.0001;
+    ico.rotation.y    = t*.0003;
+    ico.rotation.x    = t*.0002;
+    torus.rotation.z  = t*.0004;
+    camera.position.x += (mouseX*.5-camera.position.x)*.05;
+    camera.position.y += (mouseY*.5-camera.position.y)*.05;
+    renderer.render(scene,camera);
+  })();
+})();
+
+/* ── COUNTER ANIMATION ── */
+function animateCounter(el,end,dur=2000){
+  let start=0,startTime=null;
+  const suffix = el.dataset.suffix||'';
+  function step(ts){
+    if(!startTime)startTime=ts;
+    const progress=Math.min((ts-startTime)/dur,1);
+    const ease = 1-Math.pow(1-progress,3);
+    el.textContent = Math.floor(ease*end)+suffix;
+    if(progress<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const counterObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      animateCounter(el,+el.dataset.count);
+      counterObs.unobserve(el);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>counterObs.observe(el));
+
+/* ── 3D CARD TILT ── */
+document.querySelectorAll('.card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`translateY(-12px) rotateY(${x*16}deg) rotateX(${-y*16}deg)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='';
+  });
+});
+
+/* ── TIMELINE SCROLL REVEAL ── */
+const tlObs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      setTimeout(()=>e.target.classList.add('visible'),i*120);
+    }
+  });
+},{threshold:.2});
+document.querySelectorAll('.timeline-item').forEach(el=>tlObs.observe(el));
+
+/* ── COUNTDOWN TIMER ── */
+(function countdown(){
+  const target = new Date();
+  target.setDate(target.getDate()+3);
+  target.setHours(19,0,0,0);
+  function tick(){
+    const now=Date.now(), diff=target-now;
+    if(diff<=0){
+      document.getElementById('cd-days').textContent='00';
+      document.getElementById('cd-hours').textContent='00';
+      document.getElementById('cd-mins').textContent='00';
+      document.getElementById('cd-secs').textContent='00';
+      return;
+    }
+    const d=Math.floor(diff/864e5);
+    const h=Math.floor((diff%864e5)/36e5);
+    const m=Math.floor((diff%36e5)/6e4);
+    const s=Math.floor((diff%6e4)/1e3);
+    const pad=n=>String(n).padStart(2,'0');
+    document.getElementById('cd-days').textContent=pad(d);
+    document.getElementById('cd-hours').textContent=pad(h);
+    document.getElementById('cd-mins').textContent=pad(m);
+    document.getElementById('cd-secs').textContent=pad(s);
+    setTimeout(tick,1e3);
+  }
+  tick();
+})();
+
+/* ── LIVE FEED SIMULATION ── */
+const feedData=[
+  {emoji:'📸',platform:'INSTAGRAM',text:'💬 AI auto-comment on @travelbali: "Wow kontennya amazing! Suka banget vibenya ✨" — engagement +12',time:'2 detik lalu'},
+  {emoji:'🐦',platform:'X (TWITTER)',text:'🚀 Tweet terjadwal terkirim: "Thread: 5 cara AI mengubah cara kita kerja di 2026 🧵" — 47 likes',time:'18 detik lalu'},
+  {emoji:'🍪',platform:'SISTEM',text:'🔐 Cookie session Instagram diperbarui otomatis — tidak perlu login manual',time:'1 menit lalu'},
+  {emoji:'🧠',platform:'GEMINI AI',text:'✨ Generating smart comment untuk 23 post baru — relevancy score: 97%',time:'2 menit lalu'},
+  {emoji:'🐙',platform:'GITHUB',text:'⭐ Auto-starred 5 repos trending — follow 3 developer aktif di komunitas TypeScript',time:'5 menit lalu'},
+  {emoji:'🕵️',platform:'STEALTH',text:'🛡️ Proxy rotated ke endpoint baru — fingerprint updated — detection risk: ZERO',time:'8 menit lalu'},
+  {emoji:'📊',platform:'MONITOR',text:'📈 Daily report: IG +234 interaksi, X +47 impressi, GitHub +12 stars — semua hijau!',time:'12 menit lalu'},
+];
+
+const feed = document.getElementById('live-feed');
+let fi=0;
+function addFeedItem(){
+  if(fi>=feedData.length)fi=0;
+  const d=feedData[fi++];
+  const item=document.createElement('div');
+  item.className='feed-item';
+  item.style.animationDelay=fi*.05+'s';
+  item.innerHTML=`
+    <div class="feed-avatar">${d.emoji}</div>
+    <div class="feed-content" style="flex:1">
+      <div class="feed-platform">${d.platform}</div>
+      <div class="feed-text">${d.text}</div>
+      <div class="feed-time">🕐 ${d.time}</div>
+    </div>
+    <div class="feed-dot"></div>
+  `;
+  feed.insertBefore(item,feed.firstChild);
+  if(feed.children.length>6)feed.removeChild(feed.lastChild);
+}
+feedData.forEach((_,i)=>setTimeout(addFeedItem,i*600));
+setInterval(addFeedItem,4000);
+
+/* ── REGISTER FORM ── */
+document.getElementById('register-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  const btn=this.querySelector('button[type=submit]');
+  btn.textContent='⏳ Mendaftar...';
+  btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent='🎉 Berhasil! Cek email kamu ya!';
+    btn.style.background='linear-gradient(135deg,#39ff14,#00f5ff)';
+    btn.style.color='#000';
+  },1500);
+});
+
+/* ── SCROLL-TRIGGERED CARD ENTRANCE ── */
+const cardObs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      e.target.style.transition='opacity .6s ease '+i*.1+'s, transform .6s ease '+i*.1+'s';
+      e.target.style.opacity='1';
+      e.target.style.transform='translateY(0)';
+      cardObs.unobserve(e.target);
+    }
+  });
+},{threshold:.15});
+document.querySelectorAll('.card').forEach(c=>{
+  c.style.opacity='0';c.style.transform='translateY(40px)';
+  cardObs.observe(c);
+});
+</script>
+</body>
+</html>
